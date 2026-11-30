@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>Meus Chamados | NEXUS TI</title>
+
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='css/style.css') }}"
+    />
+  </head>
+
+  <body>
+    <!-- Cabeçalho -->
+    <header class="header">
+      <div class="logo">
+        <a href="{{ url_for('main.home') }}">
+          <img
+            src="{{ url_for('static', filename='images/logo-nexus.png') }}"
+            alt="Logo NEXUS TI"
+          />
+        </a>
+      </div>
+
+      <nav class="navigation">
+        <a href="{{ url_for('main.home') }}">Início</a>
+        <a href="{{ url_for('main.sobre') }}">Sobre</a>
+        <a href="{{ url_for('main.suporte') }}">Suporte</a>
+
+        {% if current_user.is_authenticated %}
+
+        <span class="usuario-logado"> Olá, {{ current_user.nome }}! </span>
+
+        <a href="{{ url_for('main.meus_chamados') }}"> Meus chamados </a>
+
+        {% if current_user.tipo == 'admin' %}
+        <a href="{{ url_for('main.painel_admin') }}"> Administração </a>
+        {% endif %}
+
+        <!-- Logout protegido por POST e CSRF -->
+        <form
+          class="logout-form"
+          method="POST"
+          action="{{ url_for('main.logout') }}"
+        >
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+
+          <button type="submit" class="link-logout">Sair</button>
+        </form>
+
+        {% endif %}
+      </nav>
+
+      <button id="theme-toggle" type="button" aria-label="Alternar tema">
+        🌙
+      </button>
+    </header>
+
+    <!-- Conteúdo principal -->
+    <main class="meus-chamados-container">
+      <section class="meus-chamados-content">
+        <h1>Meus chamados</h1>
+
+        {% if chamados %} {% for chamado in chamados %}
+
+        <article class="chamado-card">
+          <!-- Cabeçalho do card -->
+          <div class="chamado-header">
+            <h2>Chamado #{{ chamado.id }}</h2>
+
+            <span
+              class="status-badge status-{{ chamado.status | lower | replace(' ', '-') }}"
+            >
+              {{ chamado.status }}
+            </span>
+          </div>
+
+          <!-- Informações do chamado -->
+          <div class="chamado-informacoes">
+            <p>
+              <strong>Categoria:</strong>
+              {{ chamado.categoria }}
+            </p>
+
+            <p>
+              <strong>Prioridade:</strong>
+
+              <span
+                class="prioridade-badge prioridade-{{ chamado.prioridade | lower }}"
+              >
+                {{ chamado.prioridade }}
+              </span>
+            </p>
+
+            <p>
+              <strong>Descrição:</strong>
+              {{ chamado.descricao }}
+            </p>
+
+            <p class="chamado-data">
+              <strong>Data de abertura:</strong>
+              {{ chamado.data_abertura.strftime('%d/%m/%Y às %H:%M') }}
+            </p>
+
+            <!-- Ações -->
+            <div class="chamado-acoes">
+              <a
+                href="{{ url_for('main.detalhes_chamado', chamado_id=chamado.id) }}"
+                class="btn-detalhes"
+              >
+                Ver detalhes
+              </a>
+            </div>
+          </div>
+        </article>
+
+        {% endfor %} {% else %}
+
+        <p class="nenhum-chamado">
+          Você ainda não possui chamados cadastrados.
+        </p>
+
+        <a href="{{ url_for('main.suporte') }}" class="btn-primary">
+          Abrir meu primeiro chamado
+        </a>
+
+        {% endif %}
+      </section>
+    </main>
+
+    <!-- JavaScript do tema -->
+    <script src="{{ url_for('static', filename='js/theme.js') }}"></script>
+  </body>
+</html>

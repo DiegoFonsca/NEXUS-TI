@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>Painel Administrativo | NEXUS TI</title>
+
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='css/style.css') }}"
+    />
+  </head>
+
+  <body>
+    <!-- Cabeçalho -->
+    <header class="header">
+      <div class="logo">
+        <a href="{{ url_for('main.home') }}">
+          <img
+            src="{{ url_for('static', filename='images/logo-nexus.png') }}"
+            alt="Logo NEXUS TI"
+          />
+        </a>
+      </div>
+
+      <nav class="navigation">
+        <a href="{{ url_for('main.home') }}">Início</a>
+        <a href="{{ url_for('main.sobre') }}">Sobre</a>
+        <a href="{{ url_for('main.suporte') }}">Suporte</a>
+
+        {% if current_user.is_authenticated %}
+
+        <span class="usuario-logado"> Olá, {{ current_user.nome }}! </span>
+
+        <a href="{{ url_for('main.meus_chamados') }}"> Meus chamados </a>
+
+        {% if current_user.tipo == 'admin' %}
+        <a href="{{ url_for('main.painel_admin') }}"> Administração </a>
+        {% endif %}
+
+        <!-- Logout protegido por POST e CSRF -->
+        <form
+          class="logout-form"
+          method="POST"
+          action="{{ url_for('main.logout') }}"
+        >
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+
+          <button type="submit" class="link-logout">Sair</button>
+        </form>
+
+        {% endif %}
+      </nav>
+
+      <button id="theme-toggle" type="button" aria-label="Alternar tema">
+        🌙
+      </button>
+    </header>
+
+    <!-- Painel Administrativo -->
+    <main class="admin-container">
+      <section class="admin-content">
+        <!-- Título -->
+        <div class="admin-titulo">
+          <h1>Painel Administrativo</h1>
+
+          <p>Gerenciamento geral dos chamados do NEXUS TI.</p>
+        </div>
+
+        <!-- Estatísticas -->
+        <div class="admin-estatisticas">
+          <div class="admin-stat-card">
+            <span class="admin-stat-icon">📋</span>
+
+            <div>
+              <h3>Total de chamados</h3>
+
+              <p>{{ chamados | length }}</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Lista de chamados -->
+        <section class="admin-lista">
+          <h2>Todos os chamados</h2>
+
+          {% if chamados %}
+
+          <div class="admin-tabela-container">
+            <table class="admin-tabela">
+              <!-- Cabeçalho -->
+              <thead>
+                <tr>
+                  <th>Nº</th>
+                  <th>Solicitante</th>
+                  <th>Categoria</th>
+                  <th>Prioridade</th>
+                  <th>Status</th>
+                  <th>Data de abertura</th>
+                  <th>Ações</th>
+                </tr>
+              </thead>
+
+              <!-- Dados dos chamados -->
+              <tbody>
+                {% for chamado in chamados %}
+
+                <tr>
+                  <!-- Número -->
+                  <td>#{{ chamado.id }}</td>
+
+                  <!-- Solicitante -->
+                  <td>
+                    {% if chamado.usuario %}
+
+                    <strong>{{ chamado.usuario.nome }}</strong>
+
+                    <small>{{ chamado.usuario.email }}</small>
+
+                    {% else %}
+
+                    <span>Usuário não identificado</span>
+
+                    {% endif %}
+                  </td>
+
+                  <!-- Categoria -->
+                  <td>{{ chamado.categoria }}</td>
+
+                  <!-- Prioridade -->
+                  <td>
+                    <span
+                      class="prioridade-badge prioridade-{{ chamado.prioridade | lower }}"
+                    >
+                      {{ chamado.prioridade }}
+                    </span>
+                  </td>
+
+                  <!-- Status -->
+                  <td>
+                    <span
+                      class="status-badge status-{{ chamado.status | lower | replace(' ', '-') }}"
+                    >
+                      {{ chamado.status }}
+                    </span>
+                  </td>
+
+                  <!-- Data de abertura -->
+                  <td>
+                    {{ chamado.data_abertura.strftime('%d/%m/%Y às %H:%M') }}
+                  </td>
+
+                  <!-- Ações -->
+                  <td>
+                    <div class="admin-acoes">
+                      <!-- Ver detalhes -->
+                      <a
+                        href="{{ url_for('main.detalhes_chamado', chamado_id=chamado.id) }}"
+                        class="btn-detalhes"
+                      >
+                        Ver detalhes
+                      </a>
+
+                      <!-- Atualizar status -->
+                      <form
+                        action="{{ url_for('main.atualizar_status', chamado_id=chamado.id) }}"
+                        method="POST"
+                        class="admin-status-form"
+                      >
+                        <!-- Proteção CSRF -->
+                        <input
+                          type="hidden"
+                          name="csrf_token"
+                          value="{{ csrf_token() }}"
+                        />
+
+                        <select name="status" class="admin-status-select">
+                          <option value="Aberto">Aberto</option>
+                          <option value="Em andamento">Em andamento</option>
+                          <option value="Concluído">Concluído</option>
+                        </select>
+
+                        <button type="submit" class="btn-atualizar-status">
+                          Atualizar
+                        </button>
+                      </form>
+
+                      <!-- Atualizar prioridade -->
+                      <form
+                        action="{{ url_for('main.atualizar_prioridade', chamado_id=chamado.id) }}"
+                        method="POST"
+                        class="admin-prioridade-form"
+                      >
+                        <!-- Proteção CSRF -->
+                        <input
+                          type="hidden"
+                          name="csrf_token"
+                          value="{{ csrf_token() }}"
+                        />
+
+                        <select
+                          name="prioridade"
+                          class="admin-prioridade-select"
+                        >
+                          <option value="Baixa">Baixa</option>
+                          <option value="Média">Média</option>
+                          <option value="Alta">Alta</option>
+                        </select>
+
+                        <button type="submit" class="btn-atualizar-prioridade">
+                          Atualizar prioridade
+                        </button>
+                      </form>
+                    </div>
+                  </td>
+                </tr>
+
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+
+          {% else %}
+
+          <p class="nenhum-chamado">
+            Nenhum chamado foi registrado no sistema.
+          </p>
+
+          {% endif %}
+        </section>
+      </section>
+    </main>
+
+    <!-- JavaScript do tema -->
+    <script src="{{ url_for('static', filename='js/theme.js') }}"></script>
+  </body>
+</html>

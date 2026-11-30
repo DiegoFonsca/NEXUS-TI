@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="pt-br">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>Login | NEXUS TI</title>
+
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='css/style.css') }}"
+    />
+  </head>
+
+  <body>
+    <header class="header">
+      <div class="logo">
+        <a href="{{ url_for('main.home') }}">
+          <img
+            src="{{ url_for('static', filename='images/logo-nexus.png') }}"
+            alt="Logo NEXUS TI"
+          />
+        </a>
+      </div>
+
+      <nav class="navigation">
+        <a href="{{ url_for('main.home') }}">Início</a>
+        <a href="{{ url_for('main.sobre') }}">Sobre</a>
+        <a href="{{ url_for('main.suporte') }}">Suporte</a>
+        <a href="{{ url_for('main.cadastro') }}">Cadastro</a>
+      </nav>
+
+      <button id="theme-toggle" type="button" aria-label="Alternar tema">
+        🌙
+      </button>
+    </header>
+
+    <main>
+      <section class="login-container">
+        <div class="login-card">
+          <h1>Bem-vindo de volta!</h1>
+
+          <p>Entre na sua conta para acessar os serviços do NEXUS TI.</p>
+
+          <!-- Mensagens Flash -->
+          {% with mensagens = get_flashed_messages(with_categories=true) %} {%
+          if mensagens %} {% for categoria, mensagem in mensagens %}
+          <div class="mensagem {{ categoria }}">{{ mensagem }}</div>
+          {% endfor %} {% endif %} {% endwith %}
+
+          <!-- Formulário de Login -->
+          <form method="POST" action="{{ url_for('main.login') }}">
+            <!-- Proteção CSRF -->
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+
+            <div class="form-group">
+              <label for="email">E-mail</label>
+
+              <input
+                type="email"
+                id="email"
+                name="email"
+                placeholder="Digite seu e-mail"
+                required
+              />
+            </div>
+
+            <div class="form-group">
+              <label for="senha">Senha</label>
+
+              <input
+                type="password"
+                id="senha"
+                name="senha"
+                placeholder="Digite sua senha"
+                required
+              />
+            </div>
+
+            <button type="submit" class="btn-primary">Entrar</button>
+          </form>
+
+          <p class="cadastro-link">
+            Ainda não possui uma conta?
+            <a href="{{ url_for('main.cadastro') }}">Cadastre-se</a>
+          </p>
+        </div>
+      </section>
+    </main>
+
+    <script src="{{ url_for('static', filename='js/theme.js') }}"></script>
+  </body>
+</html>

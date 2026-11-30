@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>NEXUS TI | Suporte Técnico</title>
+
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='css/style.css') }}"
+    />
+  </head>
+
+  <body>
+    <header class="header">
+      <div class="logo">
+        <a href="{{ url_for('main.home') }}">
+          <img
+            src="{{ url_for('static', filename='images/logo-nexus.png') }}"
+            alt="Logo NEXUS TI"
+          />
+        </a>
+      </div>
+
+      <!-- Navegação -->
+      <nav class="navigation">
+        <a href="{{ url_for('main.home') }}">Início</a>
+        <a href="{{ url_for('main.sobre') }}">Sobre</a>
+        <a href="{{ url_for('main.suporte') }}">Suporte</a>
+
+        {% if current_user.is_authenticated %}
+
+        <span class="usuario-logado"> Olá, {{ current_user.nome }}! </span>
+
+        <!-- Formulário de logout protegido por CSRF -->
+        <form
+          class="logout-form"
+          method="POST"
+          action="{{ url_for('main.logout') }}"
+        >
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+
+          <button type="submit" class="link-logout">Sair</button>
+        </form>
+
+        {% else %}
+
+        <a href="{{ url_for('main.cadastro') }}">Cadastro</a>
+        <a href="{{ url_for('main.login') }}">Login</a>
+
+        {% endif %}
+      </nav>
+
+      <button id="theme-toggle" type="button" aria-label="Alternar tema">
+        🌙
+      </button>
+    </header>
+
+    <main class="hero">
+      <div class="hero-content">
+        <h1>Conectando pessoas à solução.</h1>
+
+        <p>
+          Precisa de suporte técnico? Abra sua solicitação e encontre um
+          profissional preparado para resolver seu problema.
+        </p>
+
+        <a href="{{ url_for('main.suporte') }}" class="btn-primary">
+          Solicitar suporte
+        </a>
+      </div>
+    </main>
+
+    <script src="{{ url_for('static', filename='js/theme.js') }}"></script>
+  </body>
+</html>

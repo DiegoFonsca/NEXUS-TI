@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>Solicitar Suporte | NEXUS TI</title>
+
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='css/style.css') }}"
+    />
+  </head>
+
+  <body>
+    <!-- Cabeçalho -->
+    <header class="header">
+      <div class="logo">
+        <a href="{{ url_for('main.home') }}">
+          <img
+            src="{{ url_for('static', filename='images/logo-nexus.png') }}"
+            alt="Logo NEXUS TI"
+          />
+        </a>
+      </div>
+
+      <!-- Navegação -->
+      <nav class="navigation">
+        <a href="{{ url_for('main.home') }}">Início</a>
+        <a href="{{ url_for('main.sobre') }}">Sobre</a>
+        <a href="{{ url_for('main.suporte') }}">Suporte</a>
+
+        {% if current_user.is_authenticated %}
+        <span class="usuario-logado"> Olá, {{ current_user.nome }}! </span>
+
+        <a href="{{ url_for('main.meus_chamados') }}">Meus chamados</a>
+
+        <!-- Logout protegido por POST e CSRF -->
+        <form
+          class="logout-form"
+          method="POST"
+          action="{{ url_for('main.logout') }}"
+        >
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+
+          <button type="submit" class="link-logout">Sair</button>
+        </form>
+
+        {% else %}
+        <a href="{{ url_for('main.cadastro') }}">Cadastro</a>
+        <a href="{{ url_for('main.login') }}">Login</a>
+        {% endif %}
+      </nav>
+
+      <button id="theme-toggle" type="button" aria-label="Alternar tema">
+        🌙
+      </button>
+    </header>
+
+    <!-- Conteúdo principal -->
+    <main class="support-container">
+      <!-- Mensagens Flash -->
+      {% with mensagens = get_flashed_messages(with_categories=true) %} {% if
+      mensagens %} {% for categoria, mensagem in mensagens %}
+      <div class="alert alert-{{ categoria }}">{{ mensagem }}</div>
+      {% endfor %} {% endif %} {% endwith %}
+
+      <h1>Solicitar suporte técnico</h1>
+
+      <p>Preencha os dados abaixo para abrir seu chamado.</p>
+
+      <!-- Formulário de suporte -->
+      <form method="POST">
+        <!-- Proteção CSRF -->
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+
+        <!-- Nome -->
+        <label for="nome">Nome completo:</label>
+
+        <input
+          type="text"
+          id="nome"
+          name="nome"
+          placeholder="Digite seu nome"
+          required
+        />
+
+        <!-- E-mail -->
+        <label for="email">E-mail:</label>
+
+        <input
+          type="email"
+          id="email"
+          name="email"
+          placeholder="Digite seu e-mail"
+          required
+        />
+
+        <!-- Categoria -->
+        <label for="categoria">Categoria do problema:</label>
+
+        <select id="categoria" name="categoria" required>
+          <option value="">Selecione uma categoria</option>
+          <option value="hardware">Hardware</option>
+          <option value="software">Software</option>
+          <option value="rede">Rede / Internet</option>
+          <option value="acesso">Acesso / Senha</option>
+          <option value="outros">Outros</option>
+        </select>
+
+        <!-- Prioridade -->
+        <label for="prioridade">Prioridade:</label>
+
+        <select id="prioridade" name="prioridade" required>
+          <option value="">Selecione a prioridade</option>
+          <option value="baixa">Baixa</option>
+          <option value="media">Média</option>
+          <option value="alta">Alta</option>
+          <option value="urgente">Urgente</option>
+        </select>
+
+        <!-- Descrição -->
+        <label for="descricao">Descrição do problema:</label>
+
+        <textarea
+          id="descricao"
+          name="descricao"
+          rows="5"
+          placeholder="Descreva detalhadamente o problema..."
+          required
+        ></textarea>
+
+        <!-- Botão -->
+        <button type="submit">Enviar chamado</button>
+      </form>
+    </main>
+
+    <!-- JavaScript do tema -->
+    <script src="{{ url_for('static', filename='js/theme.js') }}"></script>
+  </body>
+</html>

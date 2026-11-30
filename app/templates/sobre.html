@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>Sobre | NEXUS TI</title>
+
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='css/style.css') }}"
+    />
+  </head>
+
+  <body>
+    <!-- Cabeçalho -->
+    <header class="header">
+      <div class="logo">
+        <a href="{{ url_for('main.home') }}">
+          <img
+            src="{{ url_for('static', filename='images/logo-nexus.png') }}"
+            alt="Logo NEXUS TI"
+          />
+        </a>
+      </div>
+
+      <!-- Navegação -->
+      <nav class="navigation">
+        <a href="{{ url_for('main.home') }}">Início</a>
+        <a href="{{ url_for('main.sobre') }}">Sobre</a>
+        <a href="{{ url_for('main.suporte') }}">Suporte</a>
+
+        {% if current_user.is_authenticated %}
+
+        <span class="usuario-logado"> Olá, {{ current_user.nome }}! </span>
+
+        <!-- Logout protegido por POST e CSRF -->
+        <form
+          class="logout-form"
+          method="POST"
+          action="{{ url_for('main.logout') }}"
+        >
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+
+          <button type="submit" class="link-logout">Sair</button>
+        </form>
+
+        {% else %}
+
+        <a href="{{ url_for('main.cadastro') }}">Cadastro</a>
+        <a href="{{ url_for('main.login') }}">Login</a>
+
+        {% endif %}
+      </nav>
+
+      <button id="theme-toggle" type="button" aria-label="Alternar tema">
+        🌙
+      </button>
+    </header>
+
+    <!-- Conteúdo principal -->
+    <main>
+      <section class="hero">
+        <div class="hero-content">
+          <h1>Sobre o NEXUS TI</h1>
+
+          <p>
+            O NEXUS TI nasceu com o propósito de conectar pessoas que precisam
+            de suporte tecnológico a profissionais capacitados para solucionar
+            seus problemas.
+          </p>
+
+          <p>
+            Nosso objetivo é facilitar o acesso à tecnologia, aproximando
+            clientes e profissionais de TI.
+          </p>
+        </div>
+      </section>
+    </main>
+
+    <!-- JavaScript do tema -->
+    <script src="{{ url_for('static', filename='js/theme.js') }}"></script>
+  </body>
+</html>

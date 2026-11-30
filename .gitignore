@@ -1,28 +1,35 @@
+
 # Ambiente virtual
 .venv/
+venv/
+env/
 
 # Python
 __pycache__/
-*.pyc
+*.py[cod]
 *.pyo
-*.pyd
 
 # Variáveis de ambiente e segredos
 .env
 .env.*
+!.env.example
 
-# Flask
-instance/
+# Banco de dados local
+*.db
+*.sqlite
+*.sqlite3
 
-# Testes
-.pytest_cache/
-.coverage
-htmlcov/
+# Logs
+*.log
 
 # IDE
 .vscode/
+.idea/
 
 # Sistema operacional
 .DS_Store
 Thumbs.db
-desktop.ini
+
+# Cache
+.pytest_cache/
+.mypy_cache/
